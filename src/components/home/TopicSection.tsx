@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import AppImage from "@/components/AppImage";
 import { Eye, User, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { decodeHtmlEntities, getExcerpt, parsePostContent } from "@/lib/htmlUtils";
@@ -57,7 +58,7 @@ const TopicSection = ({ topicName, topicSlug, posts, showAll }: TopicSectionProp
         >
           {featuredThumb && (
             <div className="aspect-video w-full bg-muted overflow-hidden">
-              <img src={featuredThumb} alt={featured.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <AppImage src={featuredThumb} alt={featured.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
             </div>
           )}
           <div className="p-5">
@@ -84,7 +85,7 @@ const TopicSection = ({ topicName, topicSlug, posts, showAll }: TopicSectionProp
               >
                 {thumb && (
                   <div className="flex-shrink-0 w-28 h-20 rounded-lg overflow-hidden bg-muted">
-                    <img src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <AppImage src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                   </div>
                 )}
                 <div className="flex-1 min-w-0 flex flex-col justify-center">

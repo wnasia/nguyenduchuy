@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import AppImage from "@/components/AppImage";
 import { Eye, User, Clock, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { decodeHtmlEntities, getExcerpt, parsePostContent } from "@/lib/htmlUtils";
@@ -52,7 +53,7 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
         >
           {mainThumb && (
             <div className="aspect-[16/9] w-full bg-muted overflow-hidden">
-              <img src={mainThumb} alt={main.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <AppImage src={mainThumb} alt={main.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
             </div>
           )}
           <div className="p-5 sm:p-6">
@@ -80,7 +81,7 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
               >
                 {thumb && (
                   <div className="flex-shrink-0 w-28 h-20 sm:w-32 sm:h-[88px] rounded-lg overflow-hidden bg-muted">
-                    <img src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <AppImage src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                   </div>
                 )}
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
@@ -112,7 +113,7 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
               >
                 {thumb && (
                   <div className="flex-shrink-0 w-32 h-24 rounded-lg overflow-hidden bg-muted">
-                    <img src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <AppImage src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                   </div>
                 )}
                 <div className="flex-1 min-w-0 flex flex-col justify-center">

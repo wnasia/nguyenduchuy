@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import AppImage from "@/components/AppImage";
 
 interface Banner {
   id: string;
@@ -92,10 +93,10 @@ const BannerSlider = () => {
       >
         {bannerLink ? (
           <a href={bannerLink} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
-            <img src={bannerImage} alt={bannerAlt} className="w-full h-full object-cover" />
+            <AppImage priority src={bannerImage} alt={bannerAlt} className="w-full h-full object-cover" />
           </a>
         ) : (
-          <img src={bannerImage} alt={bannerAlt} className="w-full h-full object-cover" />
+          <AppImage priority src={bannerImage} alt={bannerAlt} className="w-full h-full object-cover" />
         )}
       </div>
 

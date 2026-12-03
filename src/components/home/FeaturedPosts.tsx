@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import AppImage from "@/components/AppImage";
 import { Eye, Flame, Clock } from "lucide-react";
 import { decodeHtmlEntities, getExcerpt, parsePostContent } from "@/lib/htmlUtils";
 
@@ -42,7 +43,7 @@ const FeaturedPosts = ({ posts }: { posts: Post[] }) => {
             >
               <div className="aspect-[16/10] w-full bg-muted overflow-hidden relative">
                 {thumb ? (
-                  <img src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <AppImage src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-muted-foreground text-4xl">📄</div>
                 )}
