@@ -1,10 +1,16 @@
 {
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "git fetch --quiet origin && git status -sb --untracked-files=no" } ] }
+    ]
+  },
   "permissions": {
     "allow": [
       "Bash(bun install --frozen-lockfile)", "Bash(bun run build)", "Bash(bun run lint)",
       "Bash(bunx tsc --noEmit)", "Bash(git status)", "Bash(git diff:*)", "Bash(git log:*)",
       "Bash(git fetch:*)", "Bash(git add:*)", "Bash(git commit:*)",
-      "Bash(git checkout supabase/functions/mcp/index.ts)"
+      "Bash(git checkout supabase/functions/mcp/index.ts)",
+      "Bash(git pull --ff-only)", "Bash(git checkout main)", "Bash(bun scripts/worklog.mjs:*)"
     ],
     "deny": [
       "Read(./.env)", "Read(./.env.*)",

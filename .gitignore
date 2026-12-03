@@ -25,3 +25,6 @@ dist-ssr
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Worklog: only the CSV is committed; xlsx is regenerated (bun scripts/worklog.mjs)
+docs/worklog.xlsx
