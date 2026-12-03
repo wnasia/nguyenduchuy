@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LayoutGrid } from "lucide-react";
 
@@ -11,10 +12,9 @@ interface Topic {
 interface TopicNavProps {
   topics: Topic[];
   selectedTopicId: string | null;
-  onSelectTopic: (id: string | null) => void;
 }
 
-const TopicNav = ({ topics, selectedTopicId, onSelectTopic }: TopicNavProps) => {
+const TopicNav = ({ topics, selectedTopicId }: TopicNavProps) => {
   return (
     <section className="py-6 sm:py-8 border-t border-border">
       <div className="flex items-center gap-3 mb-5">
@@ -23,22 +23,22 @@ const TopicNav = ({ topics, selectedTopicId, onSelectTopic }: TopicNavProps) => 
       </div>
       <div className="flex flex-wrap gap-2 sm:gap-3">
         <Button
+          asChild
           variant={selectedTopicId === null ? "default" : "outline"}
           size="sm"
           className="rounded-full px-5 py-2 text-sm font-medium transition-all"
-          onClick={() => onSelectTopic(null)}
         >
-          Tất cả
+          <Link to="/">Tất cả</Link>
         </Button>
         {topics.map(topic => (
           <Button
+            asChild
             key={topic.id}
             variant={selectedTopicId === topic.id ? "default" : "outline"}
             size="sm"
             className="rounded-full px-5 py-2 text-sm font-medium transition-all"
-            onClick={() => onSelectTopic(topic.id)}
           >
-            {topic.name}
+            <Link to={`/?topic=${encodeURIComponent(topic.slug)}`}>{topic.name}</Link>
           </Button>
         ))}
       </div>

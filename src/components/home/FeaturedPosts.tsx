@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Eye, Flame, Clock } from "lucide-react";
 import { decodeHtmlEntities, getExcerpt, parsePostContent } from "@/lib/htmlUtils";
 
@@ -14,8 +14,6 @@ interface Post {
 }
 
 const FeaturedPosts = ({ posts }: { posts: Post[] }) => {
-  const navigate = useNavigate();
-
   if (posts.length === 0) return null;
 
   const getThumb = (post: Post): string | null => {
@@ -24,7 +22,7 @@ const FeaturedPosts = ({ posts }: { posts: Post[] }) => {
     return parsed.imageLinks && parsed.imageLinks.length > 0 ? parsed.imageLinks[0] : null;
   };
 
-  const handleClick = (post: Post) => navigate(`/story/${post.slug || post.id}`);
+  const postPath = (post: Post) => `/story/${post.slug || post.id}`;
 
   return (
     <section className="py-8 sm:py-10 border-t border-border">
@@ -37,10 +35,10 @@ const FeaturedPosts = ({ posts }: { posts: Post[] }) => {
         {posts.map(post => {
           const thumb = getThumb(post);
           return (
-            <div
+            <Link
               key={post.id}
-              onClick={() => handleClick(post)}
-              className="bg-card rounded-xl border border-border overflow-hidden cursor-pointer group hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+              to={postPath(post)}
+              className="block bg-card rounded-xl border border-border overflow-hidden cursor-pointer group hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
             >
               <div className="aspect-[16/10] w-full bg-muted overflow-hidden relative">
                 {thumb ? (
@@ -62,7 +60,7 @@ const FeaturedPosts = ({ posts }: { posts: Post[] }) => {
                   <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{new Date(post.created_at).toLocaleDateString('vi-VN')}</span>
                 </div>
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>

@@ -113,7 +113,7 @@ const Home = () => {
     document.title = t("meta.home_title");
   }, [fetchData, t]);
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const topicSlug = searchParams.get("topic");
 
   // Sync ?topic=<slug> from URL to selectedTopicId
@@ -126,16 +126,6 @@ const Home = () => {
       setSelectedTopicId(null);
     }
   }, [topicSlug, topics]);
-
-  const handleSelectTopic = (id: string | null) => {
-    setSelectedTopicId(id);
-    if (id) {
-      const tp = topics.find(x => x.id === id);
-      if (tp) setSearchParams({ topic: tp.slug });
-    } else {
-      setSearchParams({});
-    }
-  };
 
   // Get filtered posts for selected topic
   const getSelectedTopicPosts = () => {
@@ -173,7 +163,6 @@ const Home = () => {
           <TopicNav
             topics={topics}
             selectedTopicId={selectedTopicId}
-            onSelectTopic={handleSelectTopic}
           />
         )}
 
@@ -181,6 +170,7 @@ const Home = () => {
         {selectedTopicId && selectedTopicPosts ? (
           <TopicSection
             topicName={selectedTopic?.name || ''}
+            topicSlug={selectedTopic?.slug}
             posts={selectedTopicPosts}
             showAll
           />
@@ -192,6 +182,7 @@ const Home = () => {
               <TopicSection
                 key={topic.id}
                 topicName={topic.name}
+                topicSlug={topic.slug}
                 posts={topicPosts}
               />
             );

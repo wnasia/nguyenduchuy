@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Eye, User, Clock, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { decodeHtmlEntities, getExcerpt, parsePostContent } from "@/lib/htmlUtils";
@@ -15,8 +15,6 @@ interface Post {
 }
 
 const LatestPosts = ({ posts }: { posts: Post[] }) => {
-  const navigate = useNavigate();
-
   if (posts.length === 0) return null;
 
   const getThumb = (post: Post): string | null => {
@@ -25,7 +23,7 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
     return parsed.imageLinks && parsed.imageLinks.length > 0 ? parsed.imageLinks[0] : null;
   };
 
-  const handleClick = (post: Post) => navigate(`/story/${post.slug || post.id}`);
+  const postPath = (post: Post) => `/story/${post.slug || post.id}`;
 
   const main = posts[0];
   const side = posts.slice(1, 4);
@@ -39,16 +37,18 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
         <h2 className="text-2xl sm:text-3xl font-bold text-foreground border-l-4 border-primary pl-4">
           Bài viết mới nhất
         </h2>
-        <Button variant="ghost" className="text-primary font-medium gap-1.5 hover:gap-2.5 transition-all" onClick={() => navigate('/stories')}>
-          Xem thêm <ArrowRight className="h-4 w-4" />
+        <Button asChild variant="ghost" className="text-primary font-medium gap-1.5 hover:gap-2.5 transition-all">
+          <Link to="/stories">
+            Xem thêm <ArrowRight className="h-4 w-4" />
+          </Link>
         </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* Main featured article - takes 3 cols */}
-        <div
-          onClick={() => handleClick(main)}
-          className="lg:col-span-3 bg-card rounded-xl border border-border overflow-hidden cursor-pointer group hover:shadow-xl transition-all duration-300"
+        <Link
+          to={postPath(main)}
+          className="block lg:col-span-3 bg-card rounded-xl border border-border overflow-hidden cursor-pointer group hover:shadow-xl transition-all duration-300"
         >
           {mainThumb && (
             <div className="aspect-[16/9] w-full bg-muted overflow-hidden">
@@ -66,16 +66,16 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
               <span className="flex items-center gap-1.5"><Eye className="h-3.5 w-3.5" />{main.view_count}</span>
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* Side list - takes 2 cols */}
         <div className="lg:col-span-2 flex flex-col gap-4">
           {side.map(post => {
             const thumb = getThumb(post);
             return (
-              <div
+              <Link
                 key={post.id}
-                onClick={() => handleClick(post)}
+                to={postPath(post)}
                 className="flex gap-4 p-3.5 bg-card rounded-xl border border-border hover:shadow-md transition-all duration-200 cursor-pointer group"
               >
                 {thumb && (
@@ -93,7 +93,7 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
                     <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" />{post.view_count}</span>
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
@@ -105,9 +105,9 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
           {bottom.map(post => {
             const thumb = getThumb(post);
             return (
-              <div
+              <Link
                 key={post.id}
-                onClick={() => handleClick(post)}
+                to={postPath(post)}
                 className="flex gap-4 p-4 bg-card rounded-xl border border-border hover:shadow-md transition-all duration-200 cursor-pointer group"
               >
                 {thumb && (
@@ -126,7 +126,7 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
                     <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" />{post.view_count}</span>
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>

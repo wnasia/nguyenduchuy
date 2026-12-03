@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Eye, User, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { decodeHtmlEntities, getExcerpt, parsePostContent } from "@/lib/htmlUtils";
@@ -16,13 +16,12 @@ interface Post {
 
 interface TopicSectionProps {
   topicName: string;
+  topicSlug?: string;
   posts: Post[];
   showAll?: boolean;
 }
 
-const TopicSection = ({ topicName, posts, showAll }: TopicSectionProps) => {
-  const navigate = useNavigate();
-
+const TopicSection = ({ topicName, topicSlug, posts, showAll }: TopicSectionProps) => {
   if (posts.length === 0) return null;
 
   const getPostThumbnail = (post: Post): string | null => {
@@ -31,7 +30,7 @@ const TopicSection = ({ topicName, posts, showAll }: TopicSectionProps) => {
     return parsed.imageLinks && parsed.imageLinks.length > 0 ? parsed.imageLinks[0] : null;
   };
 
-  const handleClick = (post: Post) => navigate(`/story/${post.slug || post.id}`);
+  const postPath = (post: Post) => `/story/${post.slug || post.id}`;
 
   const featured = posts[0];
   const rest = showAll ? posts.slice(1) : posts.slice(1, 5);
@@ -41,18 +40,20 @@ const TopicSection = ({ topicName, posts, showAll }: TopicSectionProps) => {
     <section className="py-8 sm:py-10 border-t border-border">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl sm:text-3xl font-bold text-foreground border-l-4 border-primary pl-4">{topicName}</h2>
-        {!showAll && (
-          <Button variant="ghost" className="text-primary font-medium gap-1.5 hover:gap-2.5 transition-all" onClick={() => navigate(`/stories?topic=${encodeURIComponent(topicName)}`)}>
-            Xem thêm <ArrowRight className="h-4 w-4" />
+        {!showAll && topicSlug && (
+          <Button asChild variant="ghost" className="text-primary font-medium gap-1.5 hover:gap-2.5 transition-all">
+            <Link to={`/?topic=${encodeURIComponent(topicSlug)}`}>
+              Xem thêm <ArrowRight className="h-4 w-4" />
+            </Link>
           </Button>
         )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Featured post */}
-        <div
-          onClick={() => handleClick(featured)}
-          className="bg-card rounded-xl border border-border overflow-hidden cursor-pointer group hover:shadow-xl transition-all duration-300"
+        <Link
+          to={postPath(featured)}
+          className="block bg-card rounded-xl border border-border overflow-hidden cursor-pointer group hover:shadow-xl transition-all duration-300"
         >
           {featuredThumb && (
             <div className="aspect-video w-full bg-muted overflow-hidden">
@@ -69,16 +70,16 @@ const TopicSection = ({ topicName, posts, showAll }: TopicSectionProps) => {
               <span className="flex items-center gap-1.5"><Eye className="h-3.5 w-3.5" />{featured.view_count}</span>
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* List of remaining posts */}
         <div className="flex flex-col gap-4">
           {rest.map(post => {
             const thumb = getPostThumbnail(post);
             return (
-              <div
+              <Link
                 key={post.id}
-                onClick={() => handleClick(post)}
+                to={postPath(post)}
                 className="flex gap-4 p-3.5 bg-card rounded-xl border border-border hover:shadow-md transition-all duration-200 cursor-pointer group"
               >
                 {thumb && (
@@ -97,7 +98,7 @@ const TopicSection = ({ topicName, posts, showAll }: TopicSectionProps) => {
                     <span>{new Date(post.created_at).toLocaleDateString('vi-VN')}</span>
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
