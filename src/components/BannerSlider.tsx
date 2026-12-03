@@ -14,13 +14,13 @@ interface Banner {
 const fallbackBanners = [
   {
     id: "fallback-1",
-    image_url: "/banners/sample-banner-1.jpg",
+    image_url: null,
     title: "Chia sẻ câu chuyện của bạn",
     subtitle: "Nơi ấm áp để chia sẻ những khoảnh khắc quý giá và câu chuyện cuộc sống.",
   },
   {
     id: "fallback-2",
-    image_url: "/banners/sample-banner-2.jpg",
+    image_url: null,
     title: "Kết nối qua trải nghiệm",
     subtitle: "Tham gia cộng đồng — thể hiện, truyền cảm hứng và kết nối với những câu chuyện chân thực.",
   },
@@ -96,7 +96,12 @@ const BannerSlider = () => {
             <AppImage priority src={bannerImage} alt={bannerAlt} className="w-full h-full object-cover" />
           </a>
         ) : (
-          <AppImage priority src={bannerImage} alt={bannerAlt} className="w-full h-full object-cover" />
+          bannerImage ? (
+            <AppImage priority src={bannerImage} alt={bannerAlt} className="w-full h-full object-cover" />
+          ) : (
+            // Fallback banners have no image asset: use a brand gradient instead of a broken /banners/*.jpg request.
+            <div className="w-full h-full bg-gradient-to-br from-primary to-primary/60" aria-hidden="true" />
+          )
         )}
       </div>
 
