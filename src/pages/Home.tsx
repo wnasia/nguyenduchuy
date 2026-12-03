@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/hooks/useI18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import BannerSlider from "@/components/BannerSlider";
 import TopicSection from "@/components/home/TopicSection";
 import LatestPosts from "@/components/home/LatestPosts";
@@ -30,7 +30,11 @@ interface Topic {
 }
 
 const Home = () => {
-  const { t } = useI18n();
+  usePageMeta({
+    title: "Chia sẻ câu chuyện của bạn - Huy's",
+    description: "Nơi ấm áp để chia sẻ những câu chuyện đời thường, ký ức và khoảnh khắc quý giá; kèm tiện ích tra cứu mã số thuế, lịch âm, giá vàng.",
+    path: "/",
+  });
   const [topics, setTopics] = useState<Topic[]>([]);
   const [postsByTopic, setPostsByTopic] = useState<Record<string, Post[]>>({});
   const [latestPosts, setLatestPosts] = useState<Post[]>([]);
@@ -110,8 +114,7 @@ const Home = () => {
 
   useEffect(() => {
     fetchData();
-    document.title = t("meta.home_title");
-  }, [fetchData, t]);
+  }, [fetchData]);
 
   const [searchParams] = useSearchParams();
   const topicSlug = searchParams.get("topic");

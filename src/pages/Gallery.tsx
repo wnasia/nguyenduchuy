@@ -5,7 +5,7 @@ import { X, ChevronLeft, ChevronRight, Upload, ImageIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/hooks/useI18n";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import GalleryImageUpload from "@/components/dashboard/GalleryImageUpload";
@@ -24,7 +24,11 @@ const Gallery = () => {
   const { t } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
-  usePageTitle("meta.gallery_title");
+  usePageMeta({
+    title: "Thư viện ký ức - Huy's",
+    description: "Thư viện hình ảnh và ký ức do cộng đồng chia sẻ trên Huy's.",
+    path: "/gallery",
+  });
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(true);

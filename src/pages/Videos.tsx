@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "@/hooks/useI18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { decodeHtmlEntities } from "@/lib/htmlUtils";
 
 interface YouTubeVideo {
@@ -53,12 +54,16 @@ const Videos = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const { t } = useI18n();
+  usePageMeta({
+    title: "Video câu chuyện - Huy's",
+    description: "Xem video câu chuyện và khoảnh khắc được chia sẻ trên Huy's.",
+    path: "/videos",
+  });
   const [videos, setVideos] = useState<YouTubeVideo[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchApprovedVideos();
-    document.title = t("meta.videos_title");
   }, [t]);
 
   const fetchApprovedVideos = async () => {

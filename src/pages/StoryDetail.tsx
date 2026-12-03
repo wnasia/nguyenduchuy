@@ -10,7 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import VideoPlayer from "@/components/VideoPlayer";
 import EngagementSection from "@/components/EngagementSection";
 import { useI18n } from "@/hooks/useI18n";
-import { parsePostContent, decodeHtmlEntities } from "@/lib/htmlUtils";
+import { parsePostContent, decodeHtmlEntities, getExcerpt } from "@/lib/htmlUtils";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import ArticleSidebar from "@/components/article/ArticleSidebar";
 import MiningTimer from "@/components/mining/MiningTimer";
 
@@ -134,6 +135,15 @@ const StoryDetail = () => {
 
   const parsedContent = parsePostContent(story?.content || '');
   const decodedTitle = decodeHtmlEntities(story?.title || '');
+
+  usePageMeta({
+    title: story ? `${decodedTitle} - Huy's` : loading ? "Đang tải - Huy's" : "Không tìm thấy bài viết - Huy's",
+    description: story ? getExcerpt(story.content || '', 160) || undefined : undefined,
+    // Canonical always uses the slug; falls back to the id only for posts without one.
+    path: story ? `/story/${story.slug || story.id}` : `/story/${id ?? ''}`,
+    type: story ? "article" : "website",
+    noindex: !story && !loading,
+  });
 
   if (loading) {
     return (

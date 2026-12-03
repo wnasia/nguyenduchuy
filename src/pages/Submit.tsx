@@ -1,17 +1,18 @@
 import SubmitForm from "@/components/submit/SubmitForm";
-import { useI18n } from "@/hooks/useI18n";
-import { useEffect } from "react";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useSearchParams } from "react-router-dom";
 
 const Submit = () => {
-  const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const editId = searchParams.get('edit');
 
-  useEffect(() => {
-    document.title = t("meta.submit_title");
-  }, [t]);
+usePageMeta({
+    title: "Gửi câu chuyện - Huy's",
+    description: "Viết và gửi câu chuyện của bạn lên Huy's.",
+    path: "/submit",
+    noindex: true,
+  });
 
   return (
     <ProtectedRoute>
