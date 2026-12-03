@@ -4,7 +4,8 @@ Personal blog and utilities site (Vite + React + TypeScript + shadcn/ui + Supaba
 
 ## Toolchain
 
-- Node 26, bun (theo Lovable/Vercel). KHÔNG dùng npm install; package-lock.json đã cũ, chờ xóa.
+- Node 26, bun (theo Lovable/Vercel). KHÔNG dùng npm install.
+- Lockfile duy nhất: bun.lock (Lovable cập nhật). Không tạo lại package-lock.json.
 - Install: `bun install --frozen-lockfile` (nếu lỗi thì dừng và báo cáo, không tự cập nhật `bun.lock`).
 - Build: `bun run build` · Lint: `bun run lint` · Typecheck: `bunx tsc --noEmit`.
 
