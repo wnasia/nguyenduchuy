@@ -58,6 +58,7 @@ const StoryDetail = () => {
   }, [id]);
 
   const fetchStory = async (storyIdOrSlug: string) => {
+    let redirected = false;
     try {
       // Try to fetch by slug first, then by ID
       let query = supabase
@@ -97,6 +98,13 @@ const StoryDetail = () => {
         return;
       }
 
+      // Canonical URL uses the slug: /story/<uuid> -> /story/<slug>
+      if (isUUID && postData.slug) {
+        redirected = true;
+        navigate(`/story/${postData.slug}`, { replace: true });
+        return;
+      }
+
       // View counting is handled by the mining heartbeat system (valid_views)
       // No need to call increment_post_views separately
 
@@ -119,7 +127,8 @@ const StoryDetail = () => {
       });
       navigate('/stories');
     } finally {
-      setLoading(false);
+      // Keep the spinner while redirecting; the new :id re-runs this fetch.
+      if (!redirected) setLoading(false);
     }
   };
 
