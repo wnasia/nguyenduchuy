@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -28,6 +28,46 @@ const Utilities = lazy(() => import("./pages/Utilities"));
 const Explorer = lazy(() => import("./pages/Explorer"));
 
 const ChatbotWidget = lazy(() => import("@/components/chatbot/ChatbotWidget"));
+
+/**
+ * Mounts the (lazy) chatbot only once the browser is idle or the user first
+ * interacts (scroll / pointer / keydown), whichever comes first.
+ */
+const DeferredChatbot = () => {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (ready) return;
+    const events = ["scroll", "pointerdown", "keydown"] as const;
+    let idleHandle: number | undefined;
+    let timeoutHandle: number | undefined;
+
+    const cleanup = () => {
+      events.forEach(e => window.removeEventListener(e, trigger));
+      if (idleHandle !== undefined && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleHandle);
+      if (timeoutHandle !== undefined) window.clearTimeout(timeoutHandle);
+    };
+    const trigger = () => {
+      cleanup();
+      setReady(true);
+    };
+
+    events.forEach(e => window.addEventListener(e, trigger, { passive: true, once: true }));
+    if (typeof window.requestIdleCallback === "function") {
+      idleHandle = window.requestIdleCallback(trigger, { timeout: 5000 });
+    } else {
+      timeoutHandle = window.setTimeout(trigger, 3000);
+    }
+    return cleanup;
+  }, [ready]);
+
+  if (!ready) return null;
+  return (
+    <Suspense fallback={null}>
+      <ChatbotWidget />
+    </Suspense>
+  );
+};
 
 const RouteFallback = () => (
   <div className="flex items-center justify-center py-24" role="status" aria-label="Đang tải">
@@ -83,11 +123,7 @@ const AppLayout = () => {
         </main>
       </div>
       {!isDashboard && <Footer />}
-      {!isDashboard && (
-        <Suspense fallback={null}>
-          <ChatbotWidget />
-        </Suspense>
-      )}
+      {!isDashboard && <DeferredChatbot />}
     </div>
   );
 };
