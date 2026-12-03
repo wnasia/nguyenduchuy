@@ -11,7 +11,8 @@ import VideoPlayer from "@/components/VideoPlayer";
 import EngagementSection from "@/components/EngagementSection";
 import { useI18n } from "@/hooks/useI18n";
 import { parsePostContent, decodeHtmlEntities, getExcerpt } from "@/lib/htmlUtils";
-import { usePageMeta } from "@/hooks/usePageMeta";
+import { usePageMeta, canonicalUrl } from "@/hooks/usePageMeta";
+import { useJsonLd } from "@/hooks/useJsonLd";
 import ArticleSidebar from "@/components/article/ArticleSidebar";
 import MiningTimer from "@/components/mining/MiningTimer";
 
@@ -23,8 +24,10 @@ interface Post {
   status: string;
   view_count: number;
   created_at: string;
+  updated_at?: string;
   user_id: string;
   slug?: string;
+  thumbnail_url?: string | null;
   profiles?: {
     full_name: string | null;
     email: string | null;
@@ -144,6 +147,27 @@ const StoryDetail = () => {
     type: story ? "article" : "website",
     noindex: !story && !loading,
   });
+
+  const storyUrl = story ? canonicalUrl(`/story/${story.slug || story.id}`) : null;
+  useJsonLd(
+    "blogposting",
+    story && storyUrl
+      ? {
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: decodedTitle,
+          description: getExcerpt(story.content || '', 160) || undefined,
+          url: storyUrl,
+          mainEntityOfPage: { "@type": "WebPage", "@id": storyUrl },
+          datePublished: story.created_at,
+          dateModified: story.updated_at || story.created_at,
+          inLanguage: "vi",
+          image: story.thumbnail_url || parsedContent.imageLinks?.[0] || undefined,
+          author: { "@type": "Person", name: story.profiles?.full_name || "Huy's" },
+          publisher: { "@id": canonicalUrl("/") + "/#person" },
+        }
+      : null,
+  );
 
   if (loading) {
     return (
