@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, ReactNode } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { TrendingUp, TrendingDown, Newspaper } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { decodeHtmlEntities } from "@/lib/htmlUtils";
@@ -54,7 +54,6 @@ const formatTimeAgo = (dateStr: string): string => {
 };
 
 const InfoBar = ({ rightSlot }: InfoBarProps = {}) => {
-  const navigate = useNavigate();
   const location = useLocation();
   const isHome = location.pathname === "/";
   const [goldInfo, setGoldInfo] = useState<GoldInfo | null>(null);
@@ -109,10 +108,6 @@ const InfoBar = ({ rightSlot }: InfoBarProps = {}) => {
 
   const formatGoldPrice = (price: number) => new Intl.NumberFormat("vi-VN").format(Math.round(price / 1000000)) + "tr";
 
-  const handlePostClick = () => {
-    if (latestPost) navigate(`/story/${latestPost.slug || latestPost.id}`);
-  };
-
   // Color classes vary by context: on home banner = white-on-dark, elsewhere = standard tokens
   const labelClass = isHome ? "text-white/70" : "text-muted-foreground";
   const valueClass = isHome ? "text-white font-semibold drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]" : "text-foreground font-semibold";
@@ -159,7 +154,7 @@ const InfoBar = ({ rightSlot }: InfoBarProps = {}) => {
 
         {/* News ticker */}
         {latestPost && (
-          <div className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer" onClick={handlePostClick}>
+          <Link to={`/story/${latestPost.slug || latestPost.id}`} className="flex items-center gap-2 flex-1 min-w-0">
             <Newspaper className={`h-3.5 w-3.5 flex-shrink-0 ${isHome ? "text-white" : "text-primary"}`} />
             <div className="overflow-hidden flex-1">
               <div className="animate-marquee whitespace-nowrap">
@@ -167,7 +162,7 @@ const InfoBar = ({ rightSlot }: InfoBarProps = {}) => {
                 <span className={`text-xs ml-2 ${mutedClass}`}>{formatTimeAgo(latestPost.created_at)}</span>
               </div>
             </div>
-          </div>
+          </Link>
         )}
 
         {/* Right slot: theme + login (desktop only — on mobile these live inside the menu) */}

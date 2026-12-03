@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,11 @@ import { useCryptoData } from "@/hooks/useCryptoData";
 import { CryptoCoin, SortField, SortOrder, ChartTimeRange } from "@/types/crypto";
 
 const CryptoTracker = () => {
+  usePageMeta({
+    title: "Theo dõi thị trường tiền mã hóa - Huy's",
+    description: "Bảng giá và biểu đồ các đồng tiền mã hóa hàng đầu theo vốn hóa thị trường, cập nhật liên tục.",
+    path: "/crypto",
+  });
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setSortField] = useState<SortField>("market_cap");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");

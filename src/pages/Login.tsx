@@ -6,7 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { Mail, Lock, User, ArrowRight, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/hooks/useI18n";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import huyLogo from "@/assets/huy-logo.png";
@@ -14,7 +14,12 @@ import huyLogo from "@/assets/huy-logo.png";
 const Login = () => {
   const { toast } = useToast();
   const { t } = useI18n();
-  usePageTitle("meta.login_title");
+  usePageMeta({
+    title: "Đăng nhập - Huy's",
+    description: "Đăng nhập hoặc đăng ký tài khoản Huy's.",
+    path: "/login",
+    noindex: true,
+  });
   const { user, signInWithEmail, signUpWithEmail, signInWithProvider } = useAuth();
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);

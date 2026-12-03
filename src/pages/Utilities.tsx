@@ -1,5 +1,5 @@
 import { useI18n } from "@/hooks/useI18n";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import {
   Calendar,
   Star,
@@ -53,7 +53,11 @@ const Utilities = () => {
   const isAdmin = profile?.role === "admin";
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  usePageTitle(t("meta.utilities_title") || "Tiện ích - Huy's");
+  usePageMeta({
+    title: "Tiện ích - Huy's",
+    description: "Tiện ích miễn phí: tra cứu mã số thuế, nợ thuế, lịch âm, giá vàng, tỷ giá, thời tiết, chứng khoán và nhiều hơn nữa.",
+    path: "/utilities",
+  });
 
   const tools: Tool[] = useMemo(
     () => [

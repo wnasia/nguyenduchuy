@@ -1,15 +1,18 @@
 
 import { useLocation } from "react-router-dom";
 import { useI18n } from "@/hooks/useI18n";
-import { useEffect } from "react";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const NotFound = () => {
   const location = useLocation();
   const { t } = useI18n();
 
-  useEffect(() => {
-    document.title = t("errors.404_title") + " - " + t("brand.name");
-  }, [t]);
+usePageMeta({
+    title: "Không tìm thấy trang - Huy's",
+    description: "Trang bạn tìm kiếm không tồn tại.",
+    path: "/404",
+    noindex: true,
+  });
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">

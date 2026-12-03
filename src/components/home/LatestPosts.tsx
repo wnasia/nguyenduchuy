@@ -1,31 +1,26 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import AppImage from "@/components/AppImage";
 import { Eye, User, Clock, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { decodeHtmlEntities, getExcerpt, parsePostContent } from "@/lib/htmlUtils";
+import { decodeHtmlEntities } from "@/lib/htmlUtils";
 
 interface Post {
   id: string;
   title: string;
-  content: string;
+  excerpt: string;
   view_count: number;
   created_at: string;
-  slug?: string;
-  thumbnail_url?: string;
+  slug?: string | null;
+  thumbnail_url?: string | null;
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
 }
 
 const LatestPosts = ({ posts }: { posts: Post[] }) => {
-  const navigate = useNavigate();
-
   if (posts.length === 0) return null;
 
-  const getThumb = (post: Post): string | null => {
-    if (post.thumbnail_url) return post.thumbnail_url;
-    const parsed = parsePostContent(post.content);
-    return parsed.imageLinks && parsed.imageLinks.length > 0 ? parsed.imageLinks[0] : null;
-  };
+  const getThumb = (post: Post): string | null => post.thumbnail_url || null;
 
-  const handleClick = (post: Post) => navigate(`/story/${post.slug || post.id}`);
+  const postPath = (post: Post) => `/story/${post.slug || post.id}`;
 
   const main = posts[0];
   const side = posts.slice(1, 4);
@@ -39,48 +34,50 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
         <h2 className="text-2xl sm:text-3xl font-bold text-foreground border-l-4 border-primary pl-4">
           Bài viết mới nhất
         </h2>
-        <Button variant="ghost" className="text-primary font-medium gap-1.5 hover:gap-2.5 transition-all" onClick={() => navigate('/stories')}>
-          Xem thêm <ArrowRight className="h-4 w-4" />
+        <Button asChild variant="ghost" className="text-primary font-medium gap-1.5 hover:gap-2.5 transition-all">
+          <Link to="/stories">
+            Xem thêm <ArrowRight className="h-4 w-4" />
+          </Link>
         </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* Main featured article - takes 3 cols */}
-        <div
-          onClick={() => handleClick(main)}
-          className="lg:col-span-3 bg-card rounded-xl border border-border overflow-hidden cursor-pointer group hover:shadow-xl transition-all duration-300"
+        <Link
+          to={postPath(main)}
+          className="block lg:col-span-3 bg-card rounded-xl border border-border overflow-hidden cursor-pointer group hover:shadow-xl transition-all duration-300"
         >
           {mainThumb && (
             <div className="aspect-[16/9] w-full bg-muted overflow-hidden">
-              <img src={mainThumb} alt={main.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <AppImage src={mainThumb} alt={main.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
             </div>
           )}
           <div className="p-5 sm:p-6">
             <h3 className="text-xl sm:text-2xl font-bold text-foreground line-clamp-2 group-hover:text-primary transition-colors mb-3">
               {decodeHtmlEntities(main.title)}
             </h3>
-            <p className="text-base text-muted-foreground line-clamp-2 mb-4 leading-relaxed">{getExcerpt(main.content, 180)}</p>
+            <p className="text-base text-muted-foreground line-clamp-2 mb-4 leading-relaxed">{main.excerpt}</p>
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               
               <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" />{new Date(main.created_at).toLocaleDateString('vi-VN')}</span>
               <span className="flex items-center gap-1.5"><Eye className="h-3.5 w-3.5" />{main.view_count}</span>
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* Side list - takes 2 cols */}
         <div className="lg:col-span-2 flex flex-col gap-4">
           {side.map(post => {
             const thumb = getThumb(post);
             return (
-              <div
+              <Link
                 key={post.id}
-                onClick={() => handleClick(post)}
+                to={postPath(post)}
                 className="flex gap-4 p-3.5 bg-card rounded-xl border border-border hover:shadow-md transition-all duration-200 cursor-pointer group"
               >
                 {thumb && (
                   <div className="flex-shrink-0 w-28 h-20 sm:w-32 sm:h-[88px] rounded-lg overflow-hidden bg-muted">
-                    <img src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <AppImage src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                   </div>
                 )}
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
@@ -93,7 +90,7 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
                     <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" />{post.view_count}</span>
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
@@ -105,28 +102,28 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
           {bottom.map(post => {
             const thumb = getThumb(post);
             return (
-              <div
+              <Link
                 key={post.id}
-                onClick={() => handleClick(post)}
+                to={postPath(post)}
                 className="flex gap-4 p-4 bg-card rounded-xl border border-border hover:shadow-md transition-all duration-200 cursor-pointer group"
               >
                 {thumb && (
                   <div className="flex-shrink-0 w-32 h-24 rounded-lg overflow-hidden bg-muted">
-                    <img src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <AppImage src={thumb} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                   </div>
                 )}
                 <div className="flex-1 min-w-0 flex flex-col justify-center">
                   <h4 className="text-base font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-snug">
                     {decodeHtmlEntities(post.title)}
                   </h4>
-                  <p className="text-sm text-muted-foreground line-clamp-1 mt-1.5">{getExcerpt(post.content, 100)}</p>
+                  <p className="text-sm text-muted-foreground line-clamp-1 mt-1.5">{post.excerpt}</p>
                   <div className="flex items-center gap-3 mt-2 text-sm text-muted-foreground">
                     <span>{new Date(post.created_at).toLocaleDateString('vi-VN')}</span>
                     <span>•</span>
                     <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" />{post.view_count}</span>
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>

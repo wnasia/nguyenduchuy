@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { usePageTitle } from '@/hooks/usePageTitle';
+import { usePageMeta } from "@/hooks/usePageMeta";
 import {
   LineChart,
   Line,
@@ -59,7 +59,12 @@ interface DailySettlement {
 }
 
 const Explorer = () => {
-  usePageTitle('Content Mining Explorer');
+  usePageMeta({
+    title: "Content Mining Explorer - Huy's",
+    description: "Khám phá và theo dõi dữ liệu khai thác nội dung trên Huy's.",
+    path: "/explorer",
+    noindex: true,
+  });
   const [overview, setOverview] = useState<OverviewStats | null>(null);
   const [history, setHistory] = useState<EmissionHistory[]>([]);
   const [settlements, setSettlements] = useState<DailySettlement[]>([]);

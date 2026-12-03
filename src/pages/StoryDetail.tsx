@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, Eye, ArrowLeft, Image, Video, Tag, Share2, Facebook } from "lucide-react";
@@ -10,7 +10,10 @@ import { useToast } from "@/hooks/use-toast";
 import VideoPlayer from "@/components/VideoPlayer";
 import EngagementSection from "@/components/EngagementSection";
 import { useI18n } from "@/hooks/useI18n";
-import { parsePostContent, decodeHtmlEntities } from "@/lib/htmlUtils";
+import { parsePostContent, decodeHtmlEntities, getExcerpt } from "@/lib/htmlUtils";
+import NotFound from "@/pages/NotFound";
+import { usePageMeta, canonicalUrl, absoluteUrl } from "@/hooks/usePageMeta";
+import { useJsonLd } from "@/hooks/useJsonLd";
 import ArticleSidebar from "@/components/article/ArticleSidebar";
 import MiningTimer from "@/components/mining/MiningTimer";
 
@@ -22,8 +25,10 @@ interface Post {
   status: string;
   view_count: number;
   created_at: string;
+  updated_at?: string;
   user_id: string;
   slug?: string;
+  thumbnail_url?: string | null;
   profiles?: {
     full_name: string | null;
     email: string | null;
@@ -58,6 +63,10 @@ const StoryDetail = () => {
   }, [id]);
 
   const fetchStory = async (storyIdOrSlug: string) => {
+    let redirected = false;
+    // Reset so a previous story never lingers while a new :id loads / is not found.
+    setStory(null);
+    setLoading(true);
     try {
       // Try to fetch by slug first, then by ID
       let query = supabase
@@ -78,22 +87,19 @@ const StoryDetail = () => {
 
       if (postError) {
         console.error('Error fetching story:', postError);
-        toast({
-          title: "Error",
-          description: "Story not found",
-          variant: "destructive",
-        });
-        navigate('/stories');
+        setStory(null);
         return;
       }
 
       if (!postData) {
-        toast({
-          title: "Error",
-          description: "Story not found",
-          variant: "destructive",
-        });
-        navigate('/stories');
+        setStory(null);
+        return;
+      }
+
+      // Canonical URL uses the slug: /story/<uuid> -> /story/<slug>
+      if (isUUID && postData.slug) {
+        redirected = true;
+        navigate(`/story/${postData.slug}`, { replace: true });
         return;
       }
 
@@ -112,19 +118,51 @@ const StoryDetail = () => {
       });
     } catch (error) {
       console.error('Error:', error);
+      setStory(null);
       toast({
         title: "Error",
         description: "An unexpected error occurred",
         variant: "destructive",
       });
-      navigate('/stories');
     } finally {
-      setLoading(false);
+      // Keep the spinner while redirecting; the new :id re-runs this fetch.
+      if (!redirected) setLoading(false);
     }
   };
 
   const parsedContent = parsePostContent(story?.content || '');
   const decodedTitle = decodeHtmlEntities(story?.title || '');
+
+  usePageMeta({
+    title: story ? `${decodedTitle} - Huy's` : loading ? "Đang tải - Huy's" : "Không tìm thấy bài viết - Huy's",
+    description: story ? getExcerpt(story.content || '', 160) || undefined : undefined,
+    // Canonical always uses the slug; falls back to the id only for posts without one.
+    path: story ? `/story/${story.slug || story.id}` : `/story/${id ?? ''}`,
+    type: story ? "article" : "website",
+    noindex: !story && !loading,
+    image: story ? story.thumbnail_url || parsedContent.imageLinks?.[0] : undefined,
+  });
+
+  const storyUrl = story ? canonicalUrl(`/story/${story.slug || story.id}`) : null;
+  useJsonLd(
+    "blogposting",
+    story && storyUrl
+      ? {
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: decodedTitle,
+          description: getExcerpt(story.content || '', 160) || undefined,
+          url: storyUrl,
+          mainEntityOfPage: { "@type": "WebPage", "@id": storyUrl },
+          datePublished: story.created_at,
+          dateModified: story.updated_at || story.created_at,
+          inLanguage: "vi",
+          image: (() => { const img = story.thumbnail_url || parsedContent.imageLinks?.[0]; return img ? absoluteUrl(img) : undefined; })(),
+          author: { "@type": "Person", name: story.profiles?.full_name || "Huy's" },
+          publisher: { "@id": canonicalUrl("/") + "/#person" },
+        }
+      : null,
+  );
 
   if (loading) {
     return (
@@ -138,15 +176,9 @@ const StoryDetail = () => {
     );
   }
 
+  // Any "not found" outcome (no row, query error, unexpected error) renders the real 404 page (noindex), no redirect.
   if (!story) {
-    return (
-      <div className="min-h-screen py-8 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-2xl font-bold mb-4">Story not found</h1>
-          <Button onClick={() => navigate('/stories')}>Back to Stories</Button>
-        </div>
-      </div>
-    );
+    return <NotFound />;
   }
 
   return (
@@ -177,9 +209,9 @@ const StoryDetail = () => {
                     {story.type}
                   </Badge>
                 </div>
-                <CardTitle className="text-xl sm:text-2xl lg:text-3xl font-serif mb-2 sm:mb-4">
+                <h1 className="font-semibold leading-none tracking-tight text-xl sm:text-2xl lg:text-3xl font-serif mb-2 sm:mb-4">
                   {decodedTitle}
-                </CardTitle>
+                </h1>
                 <CardDescription className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-4 text-sm sm:text-base">
                   
                   <span className="flex items-center gap-1">

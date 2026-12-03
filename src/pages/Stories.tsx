@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/hooks/useI18n";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import StoryCard from "@/components/StoryCard";
 
 interface Post {
@@ -26,7 +26,11 @@ interface Post {
 const Stories = () => {
   const { toast } = useToast();
   const { t } = useI18n();
-  usePageTitle("meta.stories_title");
+  usePageMeta({
+    title: "Câu chuyện - Huy's",
+    description: "Đọc những câu chuyện đời thường, ký ức và khoảnh khắc được chia sẻ trên Huy's.",
+    path: "/stories",
+  });
   const [stories, setStories] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
 

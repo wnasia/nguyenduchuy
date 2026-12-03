@@ -93,12 +93,9 @@ const Footer = () => {
               {t("footer.copyright") || "© 2025 All rights reserved."}
             </p>
              <div className="flex items-center space-x-6 text-sm text-muted-foreground">
-              <a href="#" className="hover:text-primary transition-colors">
-                {t("footer.privacy") || "Privacy Policy"}
-              </a>
-              <a href="#" className="hover:text-primary transition-colors">
-                {t("footer.terms") || "Terms of Service"}
-              </a>
+              {/* No policy pages exist yet; render text instead of dead href="#" links. */}
+              <span>{t("footer.privacy") || "Privacy Policy"}</span>
+              <span>{t("footer.terms") || "Terms of Service"}</span>
             </div>
           </div>
         </div>

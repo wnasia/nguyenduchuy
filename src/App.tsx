@@ -1,5 +1,4 @@
-import ChatbotWidget from "@/components/chatbot/ChatbotWidget";
-
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -15,17 +14,66 @@ import InfoBar from "./components/home/InfoBar";
 import HeaderUserControls from "./components/HeaderUserControls";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
-import Stories from "./pages/Stories";
-import StoryDetail from "./pages/StoryDetail";
-import Gallery from "./pages/Gallery";
-import Videos from "./pages/Videos";
-import Submit from "./pages/Submit";
-import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import CryptoTracker from "./pages/CryptoTracker";
-import Utilities from "./pages/Utilities";
-import Explorer from "./pages/Explorer";
 import NotFound from "./pages/NotFound";
+
+const Stories = lazy(() => import("./pages/Stories"));
+const StoryDetail = lazy(() => import("./pages/StoryDetail"));
+const Gallery = lazy(() => import("./pages/Gallery"));
+const Videos = lazy(() => import("./pages/Videos"));
+const Submit = lazy(() => import("./pages/Submit"));
+const Login = lazy(() => import("./pages/Login"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const CryptoTracker = lazy(() => import("./pages/CryptoTracker"));
+const Utilities = lazy(() => import("./pages/Utilities"));
+const Explorer = lazy(() => import("./pages/Explorer"));
+
+const ChatbotWidget = lazy(() => import("@/components/chatbot/ChatbotWidget"));
+
+/**
+ * Mounts the (lazy) chatbot only once the browser is idle or the user first
+ * interacts (scroll / pointer / keydown), whichever comes first.
+ */
+const DeferredChatbot = () => {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (ready) return;
+    const events = ["scroll", "pointerdown", "keydown"] as const;
+    let idleHandle: number | undefined;
+    let timeoutHandle: number | undefined;
+
+    const cleanup = () => {
+      events.forEach(e => window.removeEventListener(e, trigger));
+      if (idleHandle !== undefined && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleHandle);
+      if (timeoutHandle !== undefined) window.clearTimeout(timeoutHandle);
+    };
+    const trigger = () => {
+      cleanup();
+      setReady(true);
+    };
+
+    events.forEach(e => window.addEventListener(e, trigger, { passive: true, once: true }));
+    if (typeof window.requestIdleCallback === "function") {
+      idleHandle = window.requestIdleCallback(trigger, { timeout: 5000 });
+    } else {
+      timeoutHandle = window.setTimeout(trigger, 3000);
+    }
+    return cleanup;
+  }, [ready]);
+
+  if (!ready) return null;
+  return (
+    <Suspense fallback={null}>
+      <ChatbotWidget />
+    </Suspense>
+  );
+};
+
+const RouteFallback = () => (
+  <div className="flex items-center justify-center py-24" role="status" aria-label="Đang tải">
+    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+  </div>
+);
 
 const queryClient = new QueryClient();
 
@@ -49,6 +97,7 @@ const AppLayout = () => {
           <Navbar />
         )}
         <main className={`flex-1 ${isHome || isDashboard ? "" : "pt-[88px]"}`}>
+          <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/stories" element={<Stories />} />
@@ -70,10 +119,11 @@ const AppLayout = () => {
             />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </main>
       </div>
       {!isDashboard && <Footer />}
-      {!isDashboard && <ChatbotWidget />}
+      {!isDashboard && <DeferredChatbot />}
     </div>
   );
 };
