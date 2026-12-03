@@ -2,27 +2,23 @@ import { Link } from "react-router-dom";
 import AppImage from "@/components/AppImage";
 import { Eye, User, Clock, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { decodeHtmlEntities, getExcerpt, parsePostContent } from "@/lib/htmlUtils";
+import { decodeHtmlEntities } from "@/lib/htmlUtils";
 
 interface Post {
   id: string;
   title: string;
-  content: string;
+  excerpt: string;
   view_count: number;
   created_at: string;
-  slug?: string;
-  thumbnail_url?: string;
+  slug?: string | null;
+  thumbnail_url?: string | null;
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
 }
 
 const LatestPosts = ({ posts }: { posts: Post[] }) => {
   if (posts.length === 0) return null;
 
-  const getThumb = (post: Post): string | null => {
-    if (post.thumbnail_url) return post.thumbnail_url;
-    const parsed = parsePostContent(post.content);
-    return parsed.imageLinks && parsed.imageLinks.length > 0 ? parsed.imageLinks[0] : null;
-  };
+  const getThumb = (post: Post): string | null => post.thumbnail_url || null;
 
   const postPath = (post: Post) => `/story/${post.slug || post.id}`;
 
@@ -60,7 +56,7 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
             <h3 className="text-xl sm:text-2xl font-bold text-foreground line-clamp-2 group-hover:text-primary transition-colors mb-3">
               {decodeHtmlEntities(main.title)}
             </h3>
-            <p className="text-base text-muted-foreground line-clamp-2 mb-4 leading-relaxed">{getExcerpt(main.content, 180)}</p>
+            <p className="text-base text-muted-foreground line-clamp-2 mb-4 leading-relaxed">{main.excerpt}</p>
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               
               <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" />{new Date(main.created_at).toLocaleDateString('vi-VN')}</span>
@@ -120,7 +116,7 @@ const LatestPosts = ({ posts }: { posts: Post[] }) => {
                   <h4 className="text-base font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-snug">
                     {decodeHtmlEntities(post.title)}
                   </h4>
-                  <p className="text-sm text-muted-foreground line-clamp-1 mt-1.5">{getExcerpt(post.content, 100)}</p>
+                  <p className="text-sm text-muted-foreground line-clamp-1 mt-1.5">{post.excerpt}</p>
                   <div className="flex items-center gap-3 mt-2 text-sm text-muted-foreground">
                     <span>{new Date(post.created_at).toLocaleDateString('vi-VN')}</span>
                     <span>•</span>

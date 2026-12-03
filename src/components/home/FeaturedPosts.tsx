@@ -1,27 +1,23 @@
 import { Link } from "react-router-dom";
 import AppImage from "@/components/AppImage";
 import { Eye, Flame, Clock } from "lucide-react";
-import { decodeHtmlEntities, getExcerpt, parsePostContent } from "@/lib/htmlUtils";
+import { decodeHtmlEntities } from "@/lib/htmlUtils";
 
 interface Post {
   id: string;
   title: string;
-  content: string;
+  excerpt: string;
   view_count: number;
   created_at: string;
-  slug?: string;
-  thumbnail_url?: string;
+  slug?: string | null;
+  thumbnail_url?: string | null;
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
 }
 
 const FeaturedPosts = ({ posts }: { posts: Post[] }) => {
   if (posts.length === 0) return null;
 
-  const getThumb = (post: Post): string | null => {
-    if (post.thumbnail_url) return post.thumbnail_url;
-    const parsed = parsePostContent(post.content);
-    return parsed.imageLinks && parsed.imageLinks.length > 0 ? parsed.imageLinks[0] : null;
-  };
+  const getThumb = (post: Post): string | null => post.thumbnail_url || null;
 
   const postPath = (post: Post) => `/story/${post.slug || post.id}`;
 
@@ -55,7 +51,7 @@ const FeaturedPosts = ({ posts }: { posts: Post[] }) => {
                 <h3 className="text-base font-bold text-foreground line-clamp-2 group-hover:text-primary transition-colors mb-2 leading-snug">
                   {decodeHtmlEntities(post.title)}
                 </h3>
-                <p className="text-sm text-muted-foreground line-clamp-2 mb-3 leading-relaxed">{getExcerpt(post.content, 90)}</p>
+                <p className="text-sm text-muted-foreground line-clamp-2 mb-3 leading-relaxed">{post.excerpt}</p>
                 <div className="flex items-center gap-3 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" />{post.view_count}</span>
                   <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{new Date(post.created_at).toLocaleDateString('vi-VN')}</span>

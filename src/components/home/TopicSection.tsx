@@ -2,16 +2,16 @@ import { Link } from "react-router-dom";
 import AppImage from "@/components/AppImage";
 import { Eye, User, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { decodeHtmlEntities, getExcerpt, parsePostContent } from "@/lib/htmlUtils";
+import { decodeHtmlEntities } from "@/lib/htmlUtils";
 
 interface Post {
   id: string;
   title: string;
-  content: string;
+  excerpt: string;
   view_count: number;
   created_at: string;
-  slug?: string;
-  thumbnail_url?: string;
+  slug?: string | null;
+  thumbnail_url?: string | null;
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
 }
 
@@ -25,11 +25,7 @@ interface TopicSectionProps {
 const TopicSection = ({ topicName, topicSlug, posts, showAll }: TopicSectionProps) => {
   if (posts.length === 0) return null;
 
-  const getPostThumbnail = (post: Post): string | null => {
-    if (post.thumbnail_url) return post.thumbnail_url;
-    const parsed = parsePostContent(post.content);
-    return parsed.imageLinks && parsed.imageLinks.length > 0 ? parsed.imageLinks[0] : null;
-  };
+  const getPostThumbnail = (post: Post): string | null => post.thumbnail_url || null;
 
   const postPath = (post: Post) => `/story/${post.slug || post.id}`;
 
@@ -65,7 +61,7 @@ const TopicSection = ({ topicName, topicSlug, posts, showAll }: TopicSectionProp
             <h3 className="text-lg sm:text-xl font-bold text-foreground line-clamp-2 group-hover:text-primary transition-colors mb-2 leading-snug">
               {decodeHtmlEntities(featured.title)}
             </h3>
-            <p className="text-sm text-muted-foreground line-clamp-2 mb-3 leading-relaxed">{getExcerpt(featured.content, 140)}</p>
+            <p className="text-sm text-muted-foreground line-clamp-2 mb-3 leading-relaxed">{featured.excerpt}</p>
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               
               <span className="flex items-center gap-1.5"><Eye className="h-3.5 w-3.5" />{featured.view_count}</span>
