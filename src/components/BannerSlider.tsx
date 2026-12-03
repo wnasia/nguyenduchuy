@@ -80,6 +80,7 @@ const BannerSlider = () => {
   const bannerImage = currentBanner.image_url;
   const bannerLink = 'link_url' in currentBanner ? currentBanner.link_url : null;
   const bannerTitle = isFallback ? (currentBanner as typeof fallbackBanners[0]).title : null;
+  const bannerAlt = bannerTitle ?? "Huy's - Chia sẻ câu chuyện của bạn";
   const bannerSubtitle = isFallback ? (currentBanner as typeof fallbackBanners[0]).subtitle : null;
 
   return (
@@ -91,10 +92,10 @@ const BannerSlider = () => {
       >
         {bannerLink ? (
           <a href={bannerLink} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
-            <img src={bannerImage} alt="Banner" className="w-full h-full object-cover" />
+            <img src={bannerImage} alt={bannerAlt} className="w-full h-full object-cover" />
           </a>
         ) : (
-          <img src={bannerImage} alt="Banner" className="w-full h-full object-cover" />
+          <img src={bannerImage} alt={bannerAlt} className="w-full h-full object-cover" />
         )}
       </div>
 
@@ -102,7 +103,7 @@ const BannerSlider = () => {
       {isFallback && (
         <div className="relative h-full flex items-center justify-center px-3 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center space-y-2 sm:space-y-4">
-            <h1
+            <h2
               className="text-xl sm:text-2xl md:text-4xl lg:text-5xl font-bold text-white transition-all duration-500 px-2"
               style={{
                 transform: isAnimating ? "translateY(-10px)" : "translateY(0)",
@@ -111,7 +112,7 @@ const BannerSlider = () => {
               }}
             >
               {bannerTitle}
-            </h1>
+            </h2>
             <p
               className="text-sm sm:text-base md:text-lg lg:text-xl text-white/90 max-w-2xl mx-auto transition-all duration-500 px-4"
               style={{

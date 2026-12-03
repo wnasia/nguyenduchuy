@@ -139,6 +139,7 @@ const Home = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
+        <h1 className="sr-only">Huy's - Chia sẻ câu chuyện của bạn</h1>
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
       </div>
     );
@@ -149,6 +150,7 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <h1 className="sr-only">Huy's - Chia sẻ câu chuyện của bạn</h1>
       <BannerSlider />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

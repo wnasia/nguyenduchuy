@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, Eye, ArrowLeft, Image, Video, Tag, Share2, Facebook } from "lucide-react";
@@ -196,9 +196,9 @@ const StoryDetail = () => {
                     {story.type}
                   </Badge>
                 </div>
-                <CardTitle className="text-xl sm:text-2xl lg:text-3xl font-serif mb-2 sm:mb-4">
+                <h1 className="font-semibold leading-none tracking-tight text-xl sm:text-2xl lg:text-3xl font-serif mb-2 sm:mb-4">
                   {decodedTitle}
-                </CardTitle>
+                </h1>
                 <CardDescription className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-4 text-sm sm:text-base">
                   
                   <span className="flex items-center gap-1">
