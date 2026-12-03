@@ -10,8 +10,13 @@
       "Read(./.env)", "Read(./.env.*)",
       "Edit(./.env)", "Edit(./vercel.json)", "Edit(./bun.lock)", "Edit(./bun.lockb)", "Edit(./package-lock.json)",
       "Bash(npm install:*)", "Bash(bun add:*)", "Bash(bun update:*)",
-      "Bash(git push:*)", "Bash(git reset --hard:*)", "Bash(git clean:*)",
+      "Bash(git push origin main:*)", "Bash(git push -u origin main:*)",
+      "Bash(git push --force:*)", "Bash(git push -f:*)", "Bash(git push --force-with-lease:*)",
+      "Bash(git reset --hard:*)", "Bash(git clean:*)",
       "Bash(npx wrangler deploy:*)", "Bash(npx supabase db push:*)"
+    ],
+    "ask": [
+      "Bash(git push -u origin seo/:*)", "Bash(git push origin seo/:*)"
     ]
   }
 }
