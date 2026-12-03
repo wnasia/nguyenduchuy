@@ -11,7 +11,8 @@ import VideoPlayer from "@/components/VideoPlayer";
 import EngagementSection from "@/components/EngagementSection";
 import { useI18n } from "@/hooks/useI18n";
 import { parsePostContent, decodeHtmlEntities, getExcerpt } from "@/lib/htmlUtils";
-import { usePageMeta, canonicalUrl } from "@/hooks/usePageMeta";
+import NotFound from "@/pages/NotFound";
+import { usePageMeta, canonicalUrl, absoluteUrl } from "@/hooks/usePageMeta";
 import { useJsonLd } from "@/hooks/useJsonLd";
 import ArticleSidebar from "@/components/article/ArticleSidebar";
 import MiningTimer from "@/components/mining/MiningTimer";
@@ -63,6 +64,9 @@ const StoryDetail = () => {
 
   const fetchStory = async (storyIdOrSlug: string) => {
     let redirected = false;
+    // Reset so a previous story never lingers while a new :id loads / is not found.
+    setStory(null);
+    setLoading(true);
     try {
       // Try to fetch by slug first, then by ID
       let query = supabase
@@ -83,22 +87,12 @@ const StoryDetail = () => {
 
       if (postError) {
         console.error('Error fetching story:', postError);
-        toast({
-          title: "Error",
-          description: "Story not found",
-          variant: "destructive",
-        });
-        navigate('/stories');
+        setStory(null);
         return;
       }
 
       if (!postData) {
-        toast({
-          title: "Error",
-          description: "Story not found",
-          variant: "destructive",
-        });
-        navigate('/stories');
+        setStory(null);
         return;
       }
 
@@ -124,12 +118,12 @@ const StoryDetail = () => {
       });
     } catch (error) {
       console.error('Error:', error);
+      setStory(null);
       toast({
         title: "Error",
         description: "An unexpected error occurred",
         variant: "destructive",
       });
-      navigate('/stories');
     } finally {
       // Keep the spinner while redirecting; the new :id re-runs this fetch.
       if (!redirected) setLoading(false);
@@ -146,6 +140,7 @@ const StoryDetail = () => {
     path: story ? `/story/${story.slug || story.id}` : `/story/${id ?? ''}`,
     type: story ? "article" : "website",
     noindex: !story && !loading,
+    image: story ? story.thumbnail_url || parsedContent.imageLinks?.[0] : undefined,
   });
 
   const storyUrl = story ? canonicalUrl(`/story/${story.slug || story.id}`) : null;
@@ -162,7 +157,7 @@ const StoryDetail = () => {
           datePublished: story.created_at,
           dateModified: story.updated_at || story.created_at,
           inLanguage: "vi",
-          image: story.thumbnail_url || parsedContent.imageLinks?.[0] || undefined,
+          image: (() => { const img = story.thumbnail_url || parsedContent.imageLinks?.[0]; return img ? absoluteUrl(img) : undefined; })(),
           author: { "@type": "Person", name: story.profiles?.full_name || "Huy's" },
           publisher: { "@id": canonicalUrl("/") + "/#person" },
         }
@@ -181,15 +176,9 @@ const StoryDetail = () => {
     );
   }
 
+  // Any "not found" outcome (no row, query error, unexpected error) renders the real 404 page (noindex), no redirect.
   if (!story) {
-    return (
-      <div className="min-h-screen py-8 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-2xl font-bold mb-4">Story not found</h1>
-          <Button onClick={() => navigate('/stories')}>Back to Stories</Button>
-        </div>
-      </div>
-    );
+    return <NotFound />;
   }
 
   return (
