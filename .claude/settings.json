@@ -1,10 +1,17 @@
 {
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "git fetch --quiet origin && git status -sb --untracked-files=no" } ] }
+    ]
+  },
   "permissions": {
     "allow": [
       "Bash(bun install --frozen-lockfile)", "Bash(bun run build)", "Bash(bun run lint)",
       "Bash(bunx tsc --noEmit)", "Bash(git status)", "Bash(git diff:*)", "Bash(git log:*)",
       "Bash(git fetch:*)", "Bash(git add:*)", "Bash(git commit:*)",
-      "Bash(git checkout supabase/functions/mcp/index.ts)"
+      "Bash(git checkout supabase/functions/mcp/index.ts)",
+      "Bash(git pull --ff-only)", "Bash(git checkout main)", "Bash(bun scripts/worklog.mjs:*)",
+      "Bash(gh pr create:*)", "Bash(gh pr view:*)"
     ],
     "deny": [
       "Read(./.env)", "Read(./.env.*)",
@@ -13,10 +20,15 @@
       "Bash(git push origin main:*)", "Bash(git push -u origin main:*)",
       "Bash(git push --force:*)", "Bash(git push -f:*)", "Bash(git push --force-with-lease:*)",
       "Bash(git reset --hard:*)", "Bash(git clean:*)",
+      "Bash(gh pr merge:*)",
       "Bash(npx wrangler deploy:*)", "Bash(npx supabase db push:*)"
     ],
     "ask": [
-      "Bash(git push -u origin seo/:*)", "Bash(git push origin seo/:*)"
+      "Bash(git push origin seo/:*)", "Bash(git push -u origin seo/:*)",
+      "Bash(git push origin feat/:*)", "Bash(git push -u origin feat/:*)",
+      "Bash(git push origin fix/:*)", "Bash(git push -u origin fix/:*)",
+      "Bash(git push origin perf/:*)", "Bash(git push -u origin perf/:*)",
+      "Bash(git push origin chore/:*)", "Bash(git push -u origin chore/:*)"
     ]
   }
 }

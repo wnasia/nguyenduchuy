@@ -16,7 +16,10 @@ Không sửa .env, lockfile, package.json engines, vercel.json khi chưa có ch�
 
 ## Quy tắc
 
-- Luôn ĐỌC & BÁO CÁO trước khi ghi, chờ duyệt. Mỗi hạng mục 1 commit. Không deploy. Chỉ push nhánh seo/* và luôn ghi rõ tên nhánh (git push origin seo/<tên>). Không bao giờ push main hoặc force push.
+- ĐẦU MỖI PHIÊN: đọc git status từ hook SessionStart. Đang ở main, sạch, bị behind → tự git pull --ff-only rồi báo ngắn. Khác đi (nhánh khác, có thay đổi chưa commit, không fast-forward) → không pull, hỏi tôi. Nhánh mới luôn tạo từ main vừa pull.
+  Nếu docs/worklog.csv còn ô Commit là '(commit này)', điền mã băm thật từ git log.
+- SAU MỖI VIỆC (trước khi báo cáo cuối): thêm dòng vào docs/worklog.csv cho từng commit đã làm, chạy bun scripts/worklog.mjs, commit CSV cùng thay đổi. Báo cáo cuối luôn kèm câu: 'Đã cập nhật nhật ký: docs/worklog.xlsx'.
+- Luôn ĐỌC & BÁO CÁO trước khi ghi, chờ duyệt. Mỗi hạng mục 1 commit. Không deploy. Chỉ push nhánh seo/*, feat/*, fix/*, perf/*, chore/* và luôn ghi rõ tên nhánh (git push origin <tên-nhánh>). Không bao giờ push main hoặc force push.
 - Sau MỖI lần bun run build: chạy git checkout supabase/functions/mcp/index.ts (plugin Lovable tự sinh lại file này, không commit).
 - Muốn thêm dependency phải nêu lý do và chờ duyệt (bun add đang bị chặn).
 - Sau mỗi phase: báo cáo bundle trước/sau (raw + gzip) và danh sách file đổi.
