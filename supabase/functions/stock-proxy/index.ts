@@ -1,5 +1,9 @@
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
-import { z } from 'npm:zod@3.23.8'
+import { z } from 'npm:zod@4.4.3'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
 
 // Desktop browser User-Agent: some market data hosts reject default runtimes.
 const UA =

@@ -5,7 +5,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
 };
 
-type Client = ReturnType<typeof createClient>;
+// deno-lint-ignore no-explicit-any
+type Client = ReturnType<typeof createClient<any>>;
 
 interface DateResult {
   date: string;

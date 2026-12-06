@@ -85,9 +85,10 @@ Deno.serve(async (req) => {
         .select(`id,${column}`)
         .like(column, "%supabase.co/storage%");
       if (error) { errors.push(`${table}.${column}: ${error.message}`); return; }
-      for (const row of data ?? []) {
-        const value = (row as Record<string, string>)[column];
-        if (!value) continue;
+      const rows = (data ?? []) as unknown as Array<Record<string, unknown> & { id: string }>;
+      for (const row of rows) {
+        const value = row[column];
+        if (typeof value !== 'string' || !value) continue;
         try {
           const urls = [...new Set(value.match(STORAGE_RE) ?? [])];
           let next = value;
@@ -96,11 +97,11 @@ Deno.serve(async (req) => {
             const { error: upErr } = await admin
               .from(table)
               .update({ [column]: next })
-              .eq("id", (row as { id: string }).id);
-            if (upErr) errors.push(`${table}.${column} #${(row as { id: string }).id}: ${upErr.message}`);
+              .eq("id", row.id);
+            if (upErr) errors.push(`${table}.${column} #${row.id}: ${upErr.message}`);
           }
         } catch (e) {
-          errors.push(`${table}.${column} #${(row as { id: string }).id}: ${e instanceof Error ? e.message : e}`);
+          errors.push(`${table}.${column} #${row.id}: ${e instanceof Error ? e.message : e}`);
         }
       }
     };
